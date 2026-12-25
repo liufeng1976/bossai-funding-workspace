@@ -1145,7 +1145,7 @@ function renderOpportunities(nextState: BootstrapState): void {
   const readinessCard = element<HTMLDivElement>("#readiness-card");
   readinessCard.innerHTML = `
     <div class="readiness-head"><div><strong>Funding readiness</strong><div class="entity-sub">Can the current company facts support matching and financing preparation?</div></div><strong>${readiness.completionPct}%</strong></div>
-    <div class="readiness-meter"><span style="width:${Math.max(0, Math.min(100, readiness.completionPct))}%"></span></div>
+    <progress class="readiness-meter" aria-label="Funding readiness" max="100" value="${Math.max(0, Math.min(100, readiness.completionPct))}"></progress>
     <div class="readiness-checks">${readiness.checks.length ? readiness.checks.map((check) => `<div class="readiness-check"><strong>${check.ready ? "Ready" : "Missing"} · ${escapeHtml(check.label)}</strong><span>${escapeHtml(check.ready ? check.reason : check.nextStep)}</span></div>`).join("") : `<div class="readiness-check"><strong>Not started</strong><span>${escapeHtml(readiness.nextStep)}</span></div>`}</div>`;
 
   populateSelect("opportunity-investor-select", nextState.investors.map((investor) => ({ value: investor.id, label: investor.name })), "Not linked");
@@ -1465,7 +1465,7 @@ function renderExecution(nextState: BootstrapState): void {
   documentList.replaceChildren(...(nextState.documents.length ? nextState.documents.map((documentItem) => {
     const item = document.createElement("article");
     item.className = "action-item";
-    item.innerHTML = `<div class="action-top"><div><div class="action-title">${escapeHtml(documentItem.title)}</div><div class="action-tags"><span class="tag">${escapeHtml(documentItem.documentType)}</span><span class="tag">${escapeHtml(documentItem.version)}</span><span class="tag">${escapeHtml(documentItem.status)}</span></div></div><strong>${documentItem.completionPct}%</strong></div><div class="readiness-meter"><span style="width:${documentItem.completionPct}%"></span></div>`;
+    item.innerHTML = `<div class="action-top"><div><div class="action-title">${escapeHtml(documentItem.title)}</div><div class="action-tags"><span class="tag">${escapeHtml(documentItem.documentType)}</span><span class="tag">${escapeHtml(documentItem.version)}</span><span class="tag">${escapeHtml(documentItem.status)}</span></div></div><strong>${documentItem.completionPct}%</strong></div><progress class="readiness-meter" aria-label="Document completion" max="100" value="${Math.max(0, Math.min(100, documentItem.completionPct))}"></progress>`;
     return item;
   }) : [Object.assign(document.createElement("div"), { className: "empty-list", textContent: "No financing document yet." })]));
 
@@ -1474,7 +1474,7 @@ function renderExecution(nextState: BootstrapState): void {
     const readiness = nextState.dataRoomReadiness.find((item) => item.dataRoomId === room.id);
     const card = document.createElement("article");
     card.className = "data-room-card";
-    card.innerHTML = `<div class="opportunity-head"><div><div class="action-title">${escapeHtml(room.name)}</div><div class="entity-sub">8 standard diligence folders</div></div><strong>${readiness?.completionPct ?? 0}% ready</strong></div><div class="readiness-meter"><span style="width:${readiness?.completionPct ?? 0}%"></span></div><div class="data-room-categories">${(readiness?.categoryStatus ?? []).map((category) => `<div><strong>${escapeHtml(category.category)}</strong><span>${category.ready}/${category.total} ready${category.expired ? ` · ${category.expired} expired` : ""}</span></div>`).join("")}</div><div class="action-next"><span>Next</span><strong>${escapeHtml(readiness?.nextStep ?? "Add the first diligence item.")}</strong></div>`;
+    card.innerHTML = `<div class="opportunity-head"><div><div class="action-title">${escapeHtml(room.name)}</div><div class="entity-sub">8 standard diligence folders</div></div><strong>${readiness?.completionPct ?? 0}% ready</strong></div><progress class="readiness-meter" aria-label="Data room readiness" max="100" value="${Math.max(0, Math.min(100, readiness?.completionPct ?? 0))}"></progress><div class="data-room-categories">${(readiness?.categoryStatus ?? []).map((category) => `<div><strong>${escapeHtml(category.category)}</strong><span>${category.ready}/${category.total} ready${category.expired ? ` · ${category.expired} expired` : ""}</span></div>`).join("")}</div><div class="action-next"><span>Next</span><strong>${escapeHtml(readiness?.nextStep ?? "Add the first diligence item.")}</strong></div>`;
     return card;
   }) : [Object.assign(document.createElement("div"), { className: "empty-list", textContent: "No data room yet." })]));
 
@@ -2561,6 +2561,7 @@ element<HTMLButtonElement>("#refresh-workspace").addEventListener("click", async
 });
 
 async function boot(): Promise<void> {
+  rememberRenderedControlBaseline();
   try {
     const initial = await requestJson<BootstrapState>("/api/bootstrap");
     render(initial);
